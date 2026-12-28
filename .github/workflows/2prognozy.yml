@@ -1,0 +1,46 @@
+name: Prognozy WIG20
+
+on:
+  schedule:
+    # Godziny w UTC. Wieczorem: 22:37 (zima) lub 23:37 (lato) czasu polskiego.
+    - cron: "37 21 * * 1-5"
+    # Rano, przed otwarciem GPW: druga próba, gdyby wieczorem brakowało danych.
+    - cron: "17 4 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: prognozy
+
+jobs:
+  licz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Policz prognozy
+        run: python update.py ${{ github.event.schedule == '17 4 * * 2-6' && '--ostateczny' || '' }}
+      - name: Zapisz wyniki w repozytorium
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data
+          git diff --cached --quiet || git commit -m "Prognozy $(date -u +%F)"
+          git pull --rebase && git push
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: pages
+        uses: actions/deploy-pages@v5
