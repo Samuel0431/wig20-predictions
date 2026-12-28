@@ -1,0 +1,86 @@
+{
+ "updated": "2026-12-28 14:34",
+ "demo": false,
+ "companies": [
+  {
+   "t": "ALR",
+   "n": "Alior Bank"
+  },
+  {
+   "t": "ALE",
+   "n": "Allegro"
+  },
+  {
+   "t": "BFT",
+   "n": "Benefit Systems"
+  },
+  {
+   "t": "BDX",
+   "n": "Budimex"
+  },
+  {
+   "t": "CDR",
+   "n": "CD Projekt"
+  },
+  {
+   "t": "DNP",
+   "n": "Dino Polska"
+  },
+  {
+   "t": "EBP",
+   "n": "Erste Bank Polska"
+  },
+  {
+   "t": "KTY",
+   "n": "Grupa Kęty"
+  },
+  {
+   "t": "KGH",
+   "n": "KGHM"
+  },
+  {
+   "t": "KRU",
+   "n": "Kruk"
+  },
+  {
+   "t": "LPP",
+   "n": "LPP"
+  },
+  {
+   "t": "MBK",
+   "n": "mBank"
+  },
+  {
+   "t": "MDV",
+   "n": "Modivo"
+  },
+  {
+   "t": "PKN",
+   "n": "Orlen"
+  },
+  {
+   "t": "PEO",
+   "n": "Pekao"
+  },
+  {
+   "t": "PCO",
+   "n": "Pepco"
+  },
+  {
+   "t": "PGE",
+   "n": "PGE"
+  },
+  {
+   "t": "PKO",
+   "n": "PKO BP"
+  },
+  {
+   "t": "PZU",
+   "n": "PZU"
+  },
+  {
+   "t": "TPE",
+   "n": "Tauron"
+  }
+ ]
+}
