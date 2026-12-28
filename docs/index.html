@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Prognozy WIG20</title>
+<meta name="claude:search" content="Codzienne prognozy zmienności i zwrotu dla spółek z WIG20. Wybierasz spółkę i dopiero wtedy widzisz prognozę na następną sesję, przedział kursu oraz historię pomyłek modelu na wykresach i w tabeli. Ciemny, minimalistyczny panel giełdowy.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#272b2f;--up:#30353a;--line:#444b52;--ink:#eceae5;--dim:#aeb5bb;--f:#5b9bd5;--a:#d0803a;--band:#5b9bd533}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+main,header,footer{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,44px);line-height:1.1;font-weight:600}h2{font-size:20px;font-weight:600}
+.dim{color:var(--dim)}small{font-size:14px}section{padding-block:28px;border-top:1px solid var(--line)}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--up)}
+button{cursor:pointer;padding:0 14px}button:hover{border-color:var(--dim)}:focus-visible{outline:2px solid var(--f);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;padding-block:20px}
+header a{color:inherit;text-decoration:none;font-weight:600;font-size:18px}
+#note{background:var(--up);border-radius:6px;padding:12px 16px;margin-bottom:20px}
+#pick{padding-bottom:28px}#pick h1{margin:4vh 0 20px}
+.picked #pick h1{display:none}
+#q{width:100%;padding:0 14px;font-size:17px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:8px;margin-top:12px}
+#list button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 12px;line-height:1.25}
+#list b{font-weight:600;width:38px;flex:none}#list span{color:var(--dim);font-size:14px}
+.picked #list{display:flex;flex-wrap:wrap;gap:6px}.picked #list span{display:none}.picked #list b{width:auto}.picked #list button{padding:0 11px;font-size:14px}
+#list [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header><a href="#">Prognozy WIG20</a><small class="dim" id="upd"></small></header>
+<main>
+<p id="note" hidden></p>
+<div id="pick">
+  <h1>Którą spółkę sprawdzamy?</h1>
+  <label for="q" hidden>Szukaj spółki</label>
+  <input id="q" type="search" placeholder="Wpisz nazwę lub skrót, np. Dino" autocomplete="off" aria-label="Szukaj spółki">
+  <div id="list"></div>
+</div>
+
+<style>
+#top{display:grid;gap:4px 24px;grid-template-columns:1fr auto;align-items:end;border:0;padding-top:0}
+.big{display:grid;grid-template-columns:1fr 1fr minmax(0,1.5fr);gap:20px;border:0;padding-top:0}
+.big strong{display:block;font-size:clamp(24px,3.6vw,36px);font-weight:600;line-height:1.15;white-space:nowrap}
+.last{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 40px;margin-top:16px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.cmp strong{display:block;font-size:22px;font-weight:600;white-space:nowrap}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin:0 6px 3px 0}.key span{margin-right:18px;white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font-size:14px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}svg text{fill:var(--dim);font-size:13px}
+.ch{position:relative;margin-top:12px}
+.tip{position:absolute;top:0;pointer-events:none;background:#1d2023;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;white-space:nowrap;z-index:2}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--dim);font-size:14px}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
+#more{margin-top:14px}
+@media(max-width:640px){#top{grid-template-columns:1fr}.last{grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}.big div:last-child{grid-column:1/-1}table{font-size:14px}th,td{padding-inline:4px}}
+</style>
+<div id="det" hidden>
+  <section id="top"><h1 id="name"></h1><p class="dim" id="close"></p><p id="when"></p></section>
+  <section class="big">
+    <div><span class="dim">Oczekiwany zwrot</span><strong id="fr"></strong></div>
+    <div><span class="dim">Zmienność dzienna</span><strong id="fv"></strong></div>
+    <div><span class="dim">Kurs z szansą ok. 80%</span><strong id="fk"></strong></div>
+    <div style="grid-column:1/-1"><svg id="scale" height="86" role="img" aria-label="Przedział prognozowanego kursu"></svg></div>
+  </section>
+  <section id="lastS"><h2 id="lastH"></h2><div class="last" id="last"></div></section>
+  <section>
+    <div class="row"><h2>Jak model się myli</h2><div class="seg" id="seg"></div></div>
+    <p class="dim" id="acc" style="margin-top:8px;max-width:70ch"></p>
+    <div class="scroll" id="score"></div>
+  </section>
+  <section><h2>Zwrot dzienny</h2><p class="key dim"><span><i style="background:var(--band);height:12px;margin-bottom:-1px"></i>przedział prognozy 80%</span><span><i style="background:var(--a);width:8px;height:8px;border-radius:50%;margin-bottom:1px"></i>faktyczny zwrot</span></p><div class="ch"><svg id="c1" height="230"></svg></div></section>
+  <section><h2>Zmienność dzienna</h2><p class="key dim"><span><i style="background:var(--f)"></i>prognoza</span><span><i style="background:var(--a)"></i>faktyczna</span></p><div class="ch"><svg id="c2" height="230"></svg></div></section>
+  <section><h2>Sesja po sesji</h2><div class="scroll" id="tab"></div><button id="more">Pokaż więcej</button></section>
+</div>
+</main>
+<footer><section class="dim"><small>Zmienność liczy model HAR, a zwrot Elastic Net; oba korzystają też z indeksu VIX. Faktyczną zmienność szacujemy z kursu otwarcia, maksimum, minimum i zamknięcia. „Test” to prognoza odtworzona wstecz, bez wiedzy o przyszłości, a „na żywo” to prognoza zapisana przed sesją. To wynik modelu statystycznego, a nie porada inwestycyjna.</small></section></footer>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(x,d)=>x.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const R=x=>(Math.exp(x)-1)*100,sg=(x,d=2)=>{const s=nf(Math.abs(x),d);return(+Math.abs(x).toFixed(d)?(x>0?'+':'−'):'')+s};
+const day=(s,o)=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pl-PL',o)};
+const sh=s=>day(s,{day:'numeric',month:'short'}),zl=x=>nf(x,x>=1000?0:2);
+const er=(a,b)=>nf(Math.abs(a.toFixed(2)-b.toFixed(2)),2);
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+let meta,rows=[],cur='',span=60,live=false,shown=10,tok=0;
+const get=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+
+const list=()=>{const n=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/ł/g,'l'),q=n($('q').value.trim());
+  const c=meta.companies.filter(c=>n(c.t+' '+c.n).includes(q));
+  $('list').innerHTML=c.map(c=>`<button data-t="${esc(c.t)}" title="${esc(c.n)}" aria-pressed="${c.t===cur}"><b>${esc(c.t)}</b><span>${esc(c.n)}</span></button>`).join('')||'<p class="dim">Nie ma takiej spółki na liście.</p>';return c};
+
+const go=async()=>{const t=location.hash.slice(1).toUpperCase(),c=meta.companies.find(c=>c.t===t),k=++tok;
+  cur=c?t:'';document.body.classList.toggle('picked',!!c);list();
+  if(!c){$('det').hidden=true;document.title='Prognozy WIG20';return}
+  try{const r=await get(t+'.json');if(k!==tok)return;rows=r}catch(e){$('det').hidden=true;say('Nie udało się wczytać danych tej spółki. Odśwież stronę.');return}
+  document.title=c.n+' – prognoza';$('name').textContent=c.n;$('det').hidden=false;shown=10;live=false;draw()};
+
+const draw=()=>{const L=rows.at(-1),done=rows.filter(r=>r.ar!=null);
+  const lo=L.c*Math.exp(L.r-L.k*L.v),hi=L.c*Math.exp(L.r+L.k*L.v),pend=L.ar==null;
+  $('close').textContent='Zamknięcie '+sh(L.i)+': '+zl(L.c)+' zł';
+  $('when').textContent=(pend?'Prognoza na sesję: ':'Ostatnia prognoza, sesja: ')+day(L.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('fr').textContent=sg(R(L.r))+'%';$('fv').textContent=nf(L.v*100,2)+'%';$('fk').textContent=zl(lo)+'–'+zl(hi)+' zł';
+  scale(L,lo,hi);
+  const D=done.at(-1);$('lastS').hidden=!D;
+  if(D){$('lastH').textContent='Ostatnia sprawdzona prognoza: '+sh(D.d);
+    const b=(h,p,a,e)=>`<div><span>${h}</span><div class="cmp"><div><small class="dim">Prognoza</small><strong>${p}</strong></div><div><small class="dim">Wynik</small><strong>${a}</strong></div><div><small class="dim">Pomyłka</small><strong>${e}</strong></div></div></div>`;
+    $('last').innerHTML=b('Zwrot',sg(R(D.r))+'%',sg(R(D.ar))+'%',er(R(D.ar),R(D.r))+' pp.')+b('Zmienność',nf(D.v*100,2)+'%',nf(D.av*100,2)+'%',er(D.av*100,D.v*100)+' pp.')}
+  const nl=done.filter(r=>r.l).length,opt=[[60,0,'60 sesji'],[250,0,'250 sesji'],[250,1,`Na żywo (${nl})`]];
+  $('seg').innerHTML=opt.map(([s,l,n])=>`<button data-s="${s}" data-l="${l}" ${l&&!nl?'disabled style="opacity:.5"':''} aria-pressed="${span===s&&live===!!l}">${n}</button>`).join('');
+  const w=(live?done.filter(r=>r.l):done).slice(-span);
+  if(!w.length){$('acc').textContent='Nie ma jeszcze żadnej sprawdzonej prognozy.';$('score').innerHTML='';return}
+  const mv=mean(w.map(r=>Math.abs(r.av-r.v)))*100,me=mean(w.map(r=>Math.abs(r.av-r.e)))*100,mr=mean(w.map(r=>Math.abs(R(r.ar)-R(r.r)))),m0=mean(w.map(r=>Math.abs(R(r.ar)))),
+    nz=w.filter(r=>r.ar),hit=nz.filter(r=>r.ar*r.r>0).length,ins=w.filter(r=>Math.abs(r.ar-r.r)<=r.k*r.v).length;
+  $('acc').textContent=`Kierunek trafiony w ${hit} z ${nz.length} sesji (${nf(100*hit/Math.max(1,nz.length),0)}%). Zwrot zmieścił się w przedziale w ${nf(100*ins/w.length,0)}% sesji, a powinien w ok. 80%.`;
+  $('score').innerHTML=`<table><tr><th>Średnia pomyłka</th><th>Model</th><th>Prosta metoda</th></tr><tr><td>Zmienność <small class="dim">(prosta: EWMA)</small></td><td>${nf(mv,2)} pp.</td><td>${nf(me,2)} pp.</td></tr><tr><td>Zwrot <small class="dim">(prosta: zawsze 0%)</small></td><td>${nf(mr,2)} pp.</td><td>${nf(m0,2)} pp.</td></tr></table>`;
+  chart('c1',w,1);chart('c2',w,0);
+  const T=w.slice().reverse();
+  $('tab').innerHTML='<table><tr><th>Sesja</th><th>Zwrot: prognoza</th><th>wynik</th><th>Zmienność: prognoza</th><th>wynik</th></tr>'+T.slice(0,shown).map(r=>`<tr><td>${sh(r.d)} <small class="dim">${r.l?'na żywo':'test'}</small></td><td>${sg(R(r.r))}%</td><td>${sg(R(r.ar))}%</td><td>${nf(r.v*100,2)}%</td><td>${nf(r.av*100,2)}%</td></tr>`).join('')+'</table>';
+  $('more').hidden=T.length<=shown};
+
+const scale=(L,lo,hi)=>{const s=$('scale'),W=s.clientWidth,p=(hi-lo)*.12,x=v=>(v-lo+p)/(hi-lo+2*p)*W,e=L.c*Math.exp(L.r);if(!W)return;
+  const near=x(e)<x(L.c);
+  s.innerHTML=`<line x1="0" x2="${W}" y1="42" y2="42" stroke="var(--line)"/><rect x="${x(lo)}" y="32" width="${x(hi)-x(lo)}" height="20" rx="4" fill="var(--f)" opacity=".4"/><line x1="${x(L.c)}" x2="${x(L.c)}" y1="24" y2="60" stroke="var(--ink)" stroke-width="2"/><circle cx="${x(e)}" cy="42" r="6" fill="var(--f)" stroke="var(--bg)" stroke-width="2"/><text x="${x(L.c)}" y="16" text-anchor="middle">ostatnie zamknięcie ${zl(L.c)}</text><text x="${x(e)}" y="80" text-anchor="middle">oczekiwany ${zl(e)}</text><text x="${x(lo)}" y="80" text-anchor="middle">${zl(lo)}</text><text x="${x(hi)}" y="80" text-anchor="middle">${zl(hi)}</text>`};
+
+const chart=(id,w,ret)=>{const s=$(id),W=s.clientWidth,H=230,l=44,b=24;if(!W)return;
+  const up=r=>R(r.r+r.k*r.v),dn=r=>R(r.r-r.k*r.v),v=ret?w.flatMap(r=>[up(r),dn(r),R(r.ar)]):w.flatMap(r=>[r.v*100,r.av*100]);
+  let mx=Math.max(...v)*1.05,mn=ret?Math.min(...v)*1.05:0;const st=[.5,1,2,5,10,20].find(q=>(mx-mn)/q<=6)||20;
+  mx=Math.ceil(mx/st)*st;mn=Math.floor(mn/st)*st;
+  const n=w.length,g=(W-l-6)/n,x=i=>l+g*(i+.5),y=q=>8+(mx-q)/(mx-mn)*(H-b-8),P=f=>w.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(f(r)).toFixed(1)).join('');
+  let o='';for(let q=mn;q<=mx+1e-9;q+=st)o+=`<line x1="${l}" x2="${W}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)" opacity="${ret&&Math.abs(q)<1e-9?1:.55}"/><text x="${l-8}" y="${y(q)+4}" text-anchor="end">${nf(q,st<1?1:0)}%</text>`;
+  const k=Math.min(n,Math.max(2,Math.floor(W/130)));for(let j=0;j<k;j++){const i=k<2?0:Math.round(j*(n-1)/(k-1));o+=`<text x="${x(i)}" y="${H-4}" text-anchor="${n<2?'start':j?j===k-1?'end':'middle':'start'}">${sh(w[i].d)}</text>`}
+  if(ret){o+=w.map((r,i)=>`<rect x="${x(i)-g/2}" y="${y(up(r))}" width="${g+.4}" height="${y(dn(r))-y(up(r))}" fill="var(--f)" opacity=".22"/>`).join('');
+    o+=w.map((r,i)=>`<circle cx="${x(i)}" cy="${y(R(r.ar))}" r="${n>120?2.2:4}" fill="var(--a)"/>`).join('')}
+  else o+=`<path d="${P(r=>r.av*100)}" fill="none" stroke="var(--a)" stroke-width="1.6" stroke-linejoin="round"/><path d="${P(r=>r.v*100)}" fill="none" stroke="var(--f)" stroke-width="2.4" stroke-linejoin="round"/>`+(n<2?`<circle cx="${x(0)}" cy="${y(w[0].av*100)}" r="4" fill="var(--a)"/><circle cx="${x(0)}" cy="${y(w[0].v*100)}" r="4" fill="var(--f)"/>`:'');
+  s.innerHTML=o+`<line id="${id}h" y1="8" y2="${H-b}" stroke="var(--dim)" visibility="hidden"/>`;
+  const box=s.parentNode;box.querySelector('.tip')?.remove();const t=document.createElement('div');t.className='tip';t.hidden=true;box.append(t);
+  s.onpointermove=e=>{const i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-s.getBoundingClientRect().left-l)/g))),r=w[i],h=$(id+'h');h.setAttribute('x1',x(i));h.setAttribute('x2',x(i));h.setAttribute('visibility','visible');
+    t.innerHTML=`${day(r.d,{day:'numeric',month:'short',year:'numeric'})}<br>`+(ret?`prognoza ${sg(R(r.r))}%<br>przedział ${sg(dn(r),1)}% do ${sg(up(r),1)}%<br>wynik ${sg(R(r.ar))}%`:`prognoza ${nf(r.v*100,2)}%<br>wynik ${nf(r.av*100,2)}%`);
+    t.hidden=false;t.style.left=Math.max(0,x(i)>W/2?x(i)-t.offsetWidth-10:x(i)+10)+'px'};
+  s.onpointerleave=()=>{t.hidden=true;$(id+'h')?.setAttribute('visibility','hidden')}};
+
+const say=m=>{$('note').textContent=m;$('note').hidden=false};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){$('q').value='';location.hash=b.dataset.t}};
+$('q').oninput=list;$('q').onkeydown=e=>{if(e.key==='Enter'&&$('q').value.trim()){const c=list();if(c[0]){$('q').value='';if(location.hash==='#'+c[0].t)list();else location.hash=c[0].t}}};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(b){span=+b.dataset.s;live=b.dataset.l==='1';shown=10;draw()}};
+$('more').onclick=()=>{shown+=30;draw()};
+let pw=0;const ro=new ResizeObserver(()=>{const w=$('det').clientWidth;if(w&&w!==pw&&rows.length&&cur){pw=w;draw()}});ro.observe($('det'));
+get('meta.json').then(m=>{meta=m;$('upd').textContent='Aktualizacja: '+day(m.updated.slice(0,10),{day:'numeric',month:'long',year:'numeric'})+', '+m.updated.slice(11);
+  if(m.demo)say('Podgląd wyglądu na danych historycznych do 28 lipca 2026. Zawiera 14 z 20 spółek; to nie są aktualne prognozy.');
+  addEventListener('hashchange',go);go()}).catch(()=>{$('pick').hidden=true;say('Strona czeka na pierwsze obliczenia. W repozytorium na GitHubie wejdź w Actions → Prognozy WIG20 → Run workflow i odśwież stronę za kilka minut.')});
+}</script></body></html>
